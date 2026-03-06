@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson Plan Builder</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3',system-ui,sans-serif;background:#F0EBE3;-webkit-font-smoothing:antialiased}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:4px}
+textarea,input,select,button{font-family:inherit}
+.frame{max-width:420px;margin:20px auto;background:#fff;border-radius:28px;box-shadow:0 8px 40px rgba(0,0,0,.12);overflow:hidden;border:1px solid #E5E0DA;display:flex;flex-direction:column;height:92vh}
+.hdr{background:#166534;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12;flex-shrink:0}
+.hdr-icon{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.bod{flex:1;overflow-y:auto;padding:12px 14px 32px}
+.dv{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+.dv-line{flex:1;height:1px;background:#E5E0DA}
+.dv-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#166534;background:#E8F3ED;padding:4px 14px;border-radius:100px;white-space:nowrap}
+.bub-l{display:flex;justify-content:flex-start;margin-bottom:10px;animation:fadeUp .35s ease}
+.bub-r{display:flex;justify-content:flex-end;margin-bottom:10px;animation:fadeUp .35s ease}
+.b-l{max-width:92%;border-radius:18px;padding:12px 16px;font-size:14px;line-height:1.55;background:#fff;border:1px solid #E5E0DA;border-bottom-left-radius:6px;color:#2C2C2C}
+.b-r{max-width:92%;border-radius:18px;padding:10px 16px;font-size:14px;line-height:1.55;background:#DCF0E5;border:1px solid #C2DFC9;border-bottom-right-radius:6px;color:#2C2C2C;font-weight:500}
+.btn{padding:8px 18px;background:#166534;color:#fff;font-size:13px;border-radius:12px;font-weight:600;border:none;cursor:pointer;margin-top:10px;display:block}
+.btn-sm{padding:5px 12px;background:#fff;color:#999;font-size:11px;border-radius:8px;font-weight:500;border:1px solid #DDD;cursor:pointer}
+.btn-add{padding:6px 14px;background:#22A652;color:#fff;font-size:11.5px;border-radius:8px;font-weight:600;border:none;cursor:pointer;margin-top:6px}
+.fld{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #E5E0DA;font-size:13px;line-height:1.5;background:#FAFAF8;resize:vertical;outline:none;min-height:44px;-webkit-appearance:none}
+.fld:focus{border-color:#22A652;background:#FAFFF8}
+.fld-ok{border-color:#166534;background:#F4FAF6}
+.fld-sm{min-height:36px;padding:7px 10px;font-size:12.5px}
+.opt{padding:8px 12px;border-radius:10px;font-size:13px;border:2px solid #E5E0DA;cursor:pointer;margin-bottom:5px;transition:all .15s;background:#fff}
+.opt:hover{border-color:#B8D9C5}
+.opt.sel{border-color:#22A652;background:#EEFBF2}
+.chk{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:10px;font-size:13px;cursor:pointer;border:1px solid transparent;background:#FAFAF8;margin-bottom:4px}
+.chk.on{background:#E8F3ED;border-color:#166534}
+.chk.off{opacity:.4;cursor:not-allowed}
+.chk-box{width:18px;height:18px;border:2px solid #CCC;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:11px}
+.chk-box.on{background:#166534;border-color:#166534;color:#fff}
+.kb-notice{background:#EEFBF2;border:1.5px solid #22A652;border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.coach-hint{background:#FFFCEB;border:1px solid #F0E5A0;border-radius:10px;padding:8px 12px;font-size:12px;color:#7A6A1F;margin:6px 0;line-height:1.45}
+.slot-box{background:#F9FAFB;border:1.5px solid #E5E0DA;border-radius:10px;padding:10px 12px;margin:8px 0}
+.slot-label{font-size:13px;font-weight:700;color:#166534;margin-bottom:2px}
+.slot-loc{font-size:11.5px;color:#777;margin-bottom:6px}
+.slot-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.slot-chip{padding:6px 11px;border-radius:8px;font-size:11.5px;border:1.5px solid #E5E0DA;cursor:pointer;background:#fff;transition:all .15s;color:#555;line-height:1.3}
+.slot-chip:hover{border-color:#B8D9C5;color:#333}
+.slot-chip.sel{border-color:#22A652;background:#EEFBF2;color:#166534;font-weight:600}
+.act-chip{padding:6px 11px;border-radius:8px;font-size:11.5px;border:1.5px solid #E5E0DA;cursor:pointer;margin-right:4px;margin-bottom:4px;background:#fff;display:inline-block;transition:all .15s}
+.act-chip:hover{border-color:#B8D9C5}
+.act-chip.sel{border-color:#22A652;background:#EEFBF2;color:#166534;font-weight:600}
+.act-prompt-opt{padding:7px 10px;border-radius:8px;font-size:12px;border:1.5px solid #E5E0DA;cursor:pointer;margin-bottom:5px;background:#fff;transition:all .15s;line-height:1.4}
+.act-prompt-opt:hover{border-color:#B8D9C5}
+.act-prompt-opt.sel{border-color:#22A652;background:#EEFBF2}
+.vocab-row{display:flex;gap:6px;margin:4px 0;align-items:center}
+.vocab-row input{flex:1;padding:7px 10px;border-radius:8px;border:1.5px solid #DDD;font-size:12.5px;outline:none;background:#fff}
+.vocab-row input:focus{border-color:#22A652}
+.vocab-gen-btn{padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;background:#166534;color:#fff;border:none;cursor:pointer;white-space:nowrap}
+.vocab-def-card{background:#F9FAFB;border:1.5px solid #E5E0DA;border-radius:10px;padding:8px 10px;margin-top:6px}
+.vocab-def-row{display:flex;gap:6px;align-items:center;margin:4px 0}
+.vocab-def-word{font-size:12.5px;font-weight:700;color:#166534;min-width:55px}
+.vocab-def-input{flex:1;padding:5px 8px;border-radius:6px;border:1.5px solid #B8D9C5;font-size:12px;background:#fff;outline:none}
+.vocab-def-input:focus{border-color:#22A652;background:#FAFFF8}
+.add-btn-link{font-size:12px;color:#22A652;font-weight:600;cursor:pointer;padding:4px 0;display:inline-block;background:none;border:none}
+.add-btn-link:hover{text-decoration:underline}
+.sum-card{background:#FAFAF8;border:1.5px solid #E5E0DA;border-radius:16px;padding:16px;margin-top:8px}
+.sum-sec{margin-top:10px;padding-top:8px;border-top:1px solid #E5E0DA}
+.sum-lbl{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#166534;margin-bottom:3px}
+.rce-tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:4px;text-transform:uppercase}
+.export-wrap{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.export-btn{padding:8px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid #E5E0DA;background:#fff;color:#555}
+.export-btn:hover{border-color:#22A652;color:#166534}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+var LQ="\u201C",RQ="\u201D",EM="\u2014",AP="\u2019",DOT="\u00B7";
+function q(s){return LQ+s+RQ;}
+
+/* ===== STRATEGIES ===== */
+var ALL_STRATS=[
+  {id:1,name:"Adjust reading pace"},{id:2,name:"Re-read for clarity"},
+  {id:3,name:"Use background knowledge"},{id:4,name:"Identify sequence"},{id:5,name:"Compare & contrast"},
+  {id:6,name:"Cause & effect"},{id:7,name:"Main idea"},{id:8,name:"Ask questions"},{id:9,name:"Make predictions"},
+  {id:10,name:"Explore events & details"},{id:11,name:"Summarize"},{id:12,name:"Infer"},
+  {id:13,name:"Author"+AP+"s message"},{id:14,name:"Visualize"},
+  {id:15,name:"Make connections"},{id:16,name:"Facts vs. opinions"},
+];
+var STRAT_INFO={
+  12:{desc:"Reading between the lines "+EM+" combining what the text says with what students already know.",tips:"Focus on feelings, motives, and what the author doesn"+AP+"t say directly.",
+    vocabTip:"Words with emotional weight or hidden meaning.",
+    coverTip:"What feelings or situations can students read without being told?",
+    predictTip:"What might a character be feeling or thinking?",
+    connectTip:"A time you figured out how someone felt without being told.",
+    pauseTip:"Pause where feelings or reasons aren"+AP+"t stated directly.",
+    ttTip:"Focus on WHY and HOW "+EM+" push for evidence.",
+    actTip:"Show something not stated directly "+EM+" feelings, thoughts, changes.",
+  },
+  9:{desc:"Using clues from text and illustrations to guess what might happen next.",tips:"Connect guesses to evidence "+EM+" not random guessing.",
+    vocabTip:"Words that hint at what"+AP+"s coming next.",
+    coverTip:"What clues on the cover hint at the story?",
+    predictTip:"Predict AND explain why "+EM+" what makes you think that?",
+    connectTip:"A time you guessed what would happen.",
+    pauseTip:"Pause before key moments "+EM+" what will happen next?",
+    ttTip:"Revisit predictions "+EM+" confirmed or surprised?",
+    actTip:"Compare what we predicted vs. what happened.",
+  },
+  7:{desc:"Finding the most important idea the author wants readers to understand.",tips:"Help students see the difference between topic and message.",
+    vocabTip:"Words that relate to the big idea or theme.",
+    coverTip:"Can students guess the big idea from the cover?",
+    predictTip:"What will be the most important part?",
+    connectTip:"A time you figured out the main point.",
+    pauseTip:"What"+AP+"s most important so far? Why?",
+    ttTip:"Main idea in your own words "+EM+" not just retelling.",
+    actTip:"Main idea in the center, supporting details around it.",
+  },
+  5:{desc:"Noticing what is the same and different between characters, events, or ideas.",tips:"Use concrete categories: feelings, actions, outcomes.",
+    vocabTip:"Words that describe differences or similarities.",
+    coverTip:"What"+AP+"s the same and different on the cover?",
+    predictTip:"How might two characters or situations differ?",
+    connectTip:"A time you noticed how two things were alike but different.",
+    pauseTip:"How is this different from before? How has the character changed?",
+    ttTip:"Name specific ways things are the same and different.",
+    actTip:"Venn diagrams or side-by-side drawings.",
+  },
+};
+var defaultStratInfo={desc:"Focus on this strategy throughout your lesson.",tips:"Adapt to your grade level.",vocabTip:"Words key to understanding the story.",coverTip:"What do students notice on the cover?",predictTip:"What do students think will happen?",connectTip:"How does this connect to students"+AP+" lives?",pauseTip:"Pause at key moments.",ttTip:"Go beyond retelling.",actTip:"Reinforce your strategy."};
+
+/* ===== BOOKS ===== */
+var BOOK_KB={
+  "The Ugly Duckling":{genre:"fiction",hasChar:"yes",hasIllus:"yes",about:"A duckling rejected for being different discovers he is a beautiful swan.",charName:"the duckling",
+    vocabHint:"Think about words for feelings, appearance, or being different.",
+    beforeHint:"The cover shows the duckling alone "+EM+" what might students notice about how he looks or feels?",
+    pauseHint:"Key inference moments: when animals reject the duckling, when he first sees the swans.",
+    afterHint:"The duckling"+AP+"s journey from rejection to self-discovery offers rich inference about feelings and change.",
+    ttHint:"Strong questions focus on WHY the duckling was treated that way and HOW he changed.",
+    actHints:{
+      drew:["Draw the duckling at the beginning and at the end "+EM+" how did he change inside?","Draw the moment the duckling sees his reflection "+EM+" what is he realizing?","Write one sentence the duckling would say to the other animals now."],
+      visual:["Show the cover and the last page side by side "+EM+" what changed about the duckling?","Point to the illustration when the duckling sees the swans "+EM+" what is he feeling?"],
+      actout:["Freeze as the duckling when the other animals reject him. Partners guess the feeling.","Act out the moment the duckling discovers he is a swan "+EM+" show the emotion."],
+      strategy:["Inference Ladder: Text says ___ / I know ___ / I infer ___ about the duckling.","Before & After chart: How did the duckling feel at start vs. end? What changed inside?"],
+    },
+  },
+  "Each Kindness":{genre:"fiction",hasChar:"yes",hasIllus:"yes",about:"Chloe refuses to be kind to new girl Maya. When Maya leaves, Chloe realizes she missed every chance.",charName:"Chloe",
+    vocabHint:"Think about words for kindness, regret, or consequences.",
+    beforeHint:"The cover shows two girls "+EM+" what might students notice about the space between them?",
+    pauseHint:"Strong moments: when Chloe ignores Maya at lunch, when the teacher drops a stone in water.",
+    afterHint:"Chloe"+AP+"s regret and the ripple metaphor offer rich inference about consequences.",
+    ttHint:"Focus on WHY Chloe never chose to be kind and WHAT she learned too late.",
+    actHints:{
+      drew:["Draw Chloe at the beginning and at the end "+EM+" how did her feelings change?","Draw the ripple scene "+EM+" what is the teacher trying to show?","Write what Chloe would say to Maya if she could go back."],
+      visual:["Show the illustration of Maya sitting alone "+EM+" what clues tell you how she feels?","Compare the first page and last page "+EM+" what changed for Chloe?"],
+      actout:["Freeze as Chloe at the end of the story "+EM+" show what she"+AP+"s feeling.","Act out a scene where Chloe chooses to be kind "+EM+" what changes?"],
+      strategy:["Inference Ladder: Text says ___ / I know ___ / I infer ___ about Chloe.","Ripple map: One kind act in the middle. Draw what ripples out from it."],
+    },
+  },
+  "Those Shoes":{genre:"fiction",hasChar:"yes",hasIllus:"yes",about:"Jeremy wants cool shoes but can"+AP+"t afford them. He gives a too-small pair to a friend who needs them.",charName:"Jeremy",
+    vocabHint:"Think about words for wants, needs, or generosity.",
+    beforeHint:"The cover shows shoes "+EM+" what might students predict about why shoes matter in this story?",
+    pauseHint:"Key moments: when Jeremy buys too-small shoes, when he sees Antonio"+AP+"s broken shoes.",
+    afterHint:"Jeremy"+AP+"s decision to give away what he wanted offers rich inference about generosity.",
+    ttHint:"Focus on WHY Jeremy gave the shoes away and WHAT that tells us about him.",
+    actHints:{
+      drew:["Draw the moment Jeremy makes his decision "+EM+" what was he thinking?","Draw Jeremy before and after giving the shoes away "+EM+" what changed?","Write one sentence: Why did Jeremy give the shoes to Antonio?"],
+      visual:["Show the illustration of Antonio in the snow "+EM+" what do you notice about his shoes?","Compare the thrift store shoes and Antonio"+AP+"s broken shoes "+EM+" what is Jeremy thinking?"],
+      actout:["Act out the moment Jeremy decides to give the shoes away "+EM+" show his thinking.","Freeze as Jeremy when he sees Antonio"+AP+"s broken shoes "+EM+" what is he feeling?"],
+      strategy:["Inference Ladder: Text says ___ / I know ___ / I infer ___ about Jeremy.","Want vs. Need chart: What did Jeremy want? What did Antonio need? What did Jeremy do?"],
+    },
+  },
+};
+var KB_BOOKS=["The Ugly Duckling","Each Kindness","Those Shoes"];
+
+var AI_DEFS={"ugly":"not nice to look at","duckling":"a baby duck","rejected":"pushed away; not wanted","swan":"a large beautiful white bird","kindness":"being nice and helpful","ripple":"a small wave that spreads","thrift store":"a shop selling used things cheap","afford":"having enough money to buy something","lonely":"feeling sad because you"+AP+"re alone","brave":"not giving up even when scared","graceful":"moving in a smooth, beautiful way"};
+function getAIDef(w){return AI_DEFS[w.toLowerCase().trim()]||"a word your students may need explained";}
+
+/* ===== STEMS ===== */
+var COVER_STEMS=["What do you notice about\u2026?","How do you think ___ feels?","What do you think is happening?","What do you think this story is about?"];
+var PREDICT_STEMS=["What do you think will happen in this story?","What do you think ___ will do?","Looking at the cover, what might this story be about?","What do you think might happen to ___?"];
+var CONNECT_STEMS=["Has anything like this ever happened to you?","Have you ever felt the same way as ___?","What does this remind you of?","Think of a time when you\u2026"];
+
+var PAUSE_ACTIONS={
+  askq:{label:"Ask a question",blurb:"Check predictions, understanding, or connect to your strategy. Poll-style questions (raise your hand if\u2026) involve all students.",stems:["How is ___ feeling? What makes you think that?","Why did ___ do that? What clues tell you?","What is ___ thinking? How do you know?","What will happen next? Why?"]},
+  explain:{label:"Explain a word",blurb:"Quick definition, keep reading.",stems:null},
+  point:{label:"Point to illustration",blurb:"How does the illustration support or say more than the words?",stems:["Look at ___"+AP+"s face. How is ___ feeling?","What do you see happening in this picture?","What does this picture tell us that the words don"+AP+"t?"]},
+  thinkaloud:{label:"Think aloud",blurb:"Show students your own thinking "+EM+" what are you wondering, noticing, or inferring?",stems:["Hmm, I wonder why ___ did that\u2026","I"+AP+"m noticing that ___ looks ___. That makes me think\u2026","This part surprises me because\u2026"]},
+};
+
+var TT_STEMS={
+  recall:{label:"Recall",color:"#2563EB",stems:["What happened when\u2026?","Who did ___ and why?","What did ___ do after\u2026?","What happened at the beginning/middle/end?","What surprised you in the story?"]},
+  connect:{label:"Connect",color:"#166534",stems:["Has something like this ever happened to you?","Have you ever felt the way ___ feels?","What would you do if you were ___?","Does this remind you of another story?","How is ___"+AP+"s life the same or different from yours?","Do you know anyone like ___?"]},
+  evaluate:{label:"Evaluate",color:"#E8913A",stems:["What do you think the author\u2026?","Was ___ right to\u2026? Why?","What lesson can we learn from\u2026?","Do you agree with how ___ acted? Why?","What would change if the story ended differently?","Why do you think the author chose this title?"]},
+};
+/* Strategy-specific bonus stems */
+var TT_STRAT_STEMS={
+  12:{
+    recall:["What clues told you how ___ was feeling?","What happened that the author didn"+AP+"t say directly?"],
+    connect:["Have you ever had to figure out how someone was feeling without them telling you?","Have you ever felt the way ___ felt when ___?","What would you have done if you were ___?"],
+    evaluate:["What did the author want us to figure out on our own?","How did the author show feelings without saying them directly?"],
+  },
+  9:{
+    recall:["What predictions did we make? Which came true?","What clues helped us predict what happened?"],
+    connect:["Have you ever been surprised by how something turned out?","Have you ever guessed wrong about someone? What happened?"],
+    evaluate:["Was the ending what you expected? Why or why not?","What clues did the author give us early on?"],
+  },
+  7:{
+    recall:["What was the most important thing that happened?","What details helped you understand the big idea?"],
+    connect:["Has a story ever taught you an important lesson?","Does this story remind you of something in your own life?"],
+    evaluate:["What is the big message or lesson?","Why does this message matter?"],
+  },
+  5:{
+    recall:["How was ___ different at the beginning vs. end?","What was the same about ___ and ___?"],
+    connect:["Have you ever been in a situation where two people saw things differently?","Does ___ remind you of anyone you know? How are they alike?"],
+    evaluate:["Which character made the better choice? Why?","What can we learn from comparing ___ and ___?"],
+  },
+};
+
+var ACT_TYPES={
+  drew:{label:"Draw or write",prompts:["Draw ___ at the beginning and end. What changed? Tell your partner why.","Draw how ___ felt at [key moment]. What clues helped you?","Draw what ___ was thinking. Add a thought bubble. Explain to partner.","Write one sentence: Why did ___ do ___?"]},
+  visual:{label:"Visual aids",prompts:["Show two illustrations side by side "+EM+" what changed?","Point to a picture and ask: What is happening here?","Use the cover to retell the story."]},
+  actout:{label:"Act it out",prompts:["Freeze as ___ at [key moment]. Partners guess the feeling and why.","Act out what ___ did. Partners explain why they think ___ did that.","Take turns being ___ and ___. What did each one feel?"]},
+  strategy:{label:"Practice strategy",prompts:["Inference Ladder: Text says ___ / I know ___ / So I infer ___.","Before & After chart: How did ___ feel at start vs. end? Why?","Sort events: beginning, middle, end."]},
+};
+
+/* ===== APP ===== */
+function App(){
+  var useState=React.useState;
+  /* Step flow */
+  var step=useState(0);var S=step[0];var setS=step[1];
+  /* Basics */
+  var mode=useState("build");var M=mode[0];var setM=mode[1];
+  var grade=useState("3");var G=grade[0];var setG=grade[1];
+  var stu=useState("32");var STU=stu[0];var setSTU=stu[1];
+  /* Objective */
+  var strat=useState({id:12,name:"Infer"});var ST=strat[0];var setST=strat[1];
+  /* Book */
+  var book=useState("");var BK=book[0];var setBK=book[1];
+  var bCust=useState(false);var BC=bCust[0];var setBC=bCust[1];
+  var genre=useState("");var GN=genre[0];var setGN=genre[1];
+  var hasChar=useState("");var HC=hasChar[0];var setHC=hasChar[1];
+  var hasIllus=useState("");var HI=hasIllus[0];var setHI=hasIllus[1];
+  var bookAbout=useState("");var BA=bookAbout[0];var setBA=bookAbout[1];
+  /* Before */
+  var bfChecks=useState({vocab:false,cover:false,predict:false,connect:false});
+  var BF=bfChecks[0];var setBF=bfChecks[1];
+  function togBF(k){setBF(function(p){var n={};for(var x in p)n[x]=p[x];n[k]=!n[k];return n;});}
+  var vocabWords=useState("");var VW=vocabWords[0];var setVW=vocabWords[1];
+  var vocabDefs=useState(null);var VD=vocabDefs[0];var setVD=vocabDefs[1];
+  var vocabCommit=useState(false);var VC=vocabCommit[0];var setVC=vocabCommit[1];
+  var coverDone=useState(false);var CD=coverDone[0];var setCD=coverDone[1];
+  var predictDone=useState(false);var PD=predictDone[0];var setPD=predictDone[1];
+  var connectDone=useState(false);var XD=connectDone[0];var setXD=connectDone[1];
+  var coverStem=useState("");var CS=coverStem[0];var setCS=coverStem[1];
+  var coverFill=useState("");var CF=coverFill[0];var setCF=coverFill[1];
+  var predictStem=useState("");var PS=predictStem[0];var setPS=predictStem[1];
+  var predictFill=useState("");var PF=predictFill[0];var setPF=predictFill[1];
+  var connectStem=useState("");var XS=connectStem[0];var setXS=connectStem[1];
+  var connectFill=useState("");var XF=connectFill[0];var setXF=connectFill[1];
+  /* During */
+  var p1Action=useState("");var P1A=p1Action[0];var setP1A=p1Action[1];
+  var p1Where=useState("");var P1W=p1Where[0];var setP1W=p1Where[1];
+  var p1Stem=useState("");var P1S=p1Stem[0];var setP1S=p1Stem[1];
+  var p1Fill=useState("");var P1F=p1Fill[0];var setP1F=p1Fill[1];
+  var p2Action=useState("");var P2A=p2Action[0];var setP2A=p2Action[1];
+  var p2Where=useState("");var P2W=p2Where[0];var setP2W=p2Where[1];
+  var p2Stem=useState("");var P2S=p2Stem[0];var setP2S=p2Stem[1];
+  var p2Fill=useState("");var P2F=p2Fill[0];var setP2F=p2Fill[1];
+  var p1Done=useState(false);var P1D=p1Done[0];var setP1D=p1Done[1];
+  var p2Done=useState(false);var P2D=p2Done[0];var setP2D=p2Done[1];
+  var p3Done=useState(false);var P3D=p3Done[0];var setP3D=p3Done[1];
+  var showP3=useState(false);var SP3=showP3[0];var setSP3=showP3[1];
+  var p3Action=useState("");var P3A=p3Action[0];var setP3A=p3Action[1];
+  var p3Where=useState("");var P3W=p3Where[0];var setP3W=p3Where[1];
+  var p3Fill=useState("");var P3F=p3Fill[0];var setP3F=p3Fill[1];
+  /* After - T&T */
+  var doTT=useState(null);var DTT=doTT[0];var setDTT=doTT[1];
+  var ttSlots=useState(["","",""]);var TTS=ttSlots[0];var setTTS=ttSlots[1];
+  var ttDone=useState(false);var TTD=ttDone[0];var setTTD=ttDone[1];
+  function updateTT(i,v){setTTS(function(p){var n=p.slice();n[i]=v;return n;});setTTD(false);}
+  /* After - Activity */
+  var actType=useState("");var AT=actType[0];var setAT=actType[1];
+  var actPromptSel=useState("");var APS=actPromptSel[0];var setAPS=actPromptSel[1];
+  var actFill=useState("");var AF=actFill[0];var setAF=actFill[1];
+  var actDone=useState(false);var AD=actDone[0];var setAD=actDone[1];
+  /* End */
+  var saved=useState(false);var SV=saved[0];var setSV=saved[1];
+  var showMoreTT=useState(false);var SMT=showMoreTT[0];var setSMT=showMoreTT[1];
+
+  var endRef=React.useRef(null);
+  var kb=BOOK_KB[BK]||null;var isKB=!!kb;
+  var si=ST?(STRAT_INFO[ST.id]||defaultStratInfo):null;
+
+  function scroll(){setTimeout(function(){if(endRef.current)endRef.current.scrollIntoView({behavior:"smooth"});},150);}
+  function go(s){setS(s);scroll();}
+  React.useEffect(scroll,[S]);
+
+  function genDefs(){
+    var words=VW.split(",").map(function(x){return x.trim();}).filter(function(x){return x;});
+    setVD(words.map(function(w){return{word:w,def:getAIDef(w)};}));
+  }
+  function updateDef(i,v){setVD(function(p){var n=p.slice();n[i]={word:n[i].word,def:v};return n;});}
+
+  /* ===== RENDER HELPERS (plain functions, not components) ===== */
+  function bub(ch,isUser){
+    if(isUser) return <div className="bub-r"><div className="b-r">{ch}</div></div>;
+    return <div className="bub-l"><div className="b-l">{ch}</div></div>;
+  }
+  function divider(label){return <div className="dv"><div className="dv-line"/><span className="dv-label">{label}</span><div className="dv-line"/></div>;}
+
+  function stemBlock(label,sub,instruct,stems,stemVal,fillVal,setStemFn,setFillFn){
+    return <div className="slot-box">
+      {label&&<div className="slot-label">{label}</div>}
+      {sub&&<div className="slot-loc">{sub}</div>}
+      <div style={{fontSize:11,fontWeight:600,color:"#166534",marginBottom:5}}>{instruct||"Choose a starting point \u2193"}</div>
+      <div className="slot-chips">{stems.map(function(s,i){return <span key={i} className={"slot-chip"+(stemVal===s?" sel":"")} onClick={function(){setStemFn(s);setFillFn(s);}}>{s}</span>;})}</div>
+      {stemVal&&<div style={{marginTop:6,animation:"popIn .2s ease"}}>
+        <div style={{fontSize:10.5,fontWeight:600,color:"#555",marginBottom:3}}>{"\u2935\uFE0F"} Make it yours for your book:</div>
+        <textarea className="fld" rows="2" value={fillVal} onChange={function(e){setFillFn(e.target.value);}} placeholder="Edit for your book and students\u2026"/>
+      </div>}
+    </div>;
+  }
+
+  function pauseBlockFn(n,action,setAction,where,setWhere,stem,setStem,fill,setFill,done,setDone){
+    var actions=Object.keys(PAUSE_ACTIONS);
+    var actData=action?PAUSE_ACTIONS[action]:null;
+    if(done){
+      var label=actData?actData.label:"";
+      return <div className="slot-box" style={{borderColor:"#22A652",background:"#FCFFFE"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div className="slot-label">Pause {n} {"\u2713"}</div>
+          <button className="btn-sm" onClick={function(){setDone(false);}}>Edit</button>
+        </div>
+        <div style={{fontSize:12.5,color:"#2C2C2C",marginTop:4}}>{where&&<span><b>{where}</b> {EM} </span>}{label}{fill?": "+q(fill):""}</div>
+      </div>;
+    }
+    return <div className="slot-box">
+      <div className="slot-label">Pause {n}</div>
+      <div style={{fontSize:11,fontWeight:600,color:"#555",marginBottom:3,marginTop:4}}>Where in the book?</div>
+      {isKB&&<div style={{fontSize:11,color:"#999",fontStyle:"italic",marginBottom:3}}>{kb.pauseHint}</div>}
+      <input className="fld fld-sm" value={where} onChange={function(e){setWhere(e.target.value);}} placeholder="e.g. When something important happens to the character"/>
+      <div style={{fontSize:11,fontWeight:600,color:"#555",marginBottom:4,marginTop:8}}>What will you do?</div>
+      <div className="slot-chips">{actions.map(function(k){return <span key={k} className={"slot-chip"+(action===k?" sel":"")} onClick={function(){setAction(k);setStem("");setFill("");}}>{PAUSE_ACTIONS[k].label}</span>;})}</div>
+      {actData&&actData.stems&&<div style={{marginTop:6}}>
+        <div style={{fontSize:11,fontWeight:600,color:"#166534",marginBottom:4}}>Choose a starting point, then make it yours {"\u2193"}</div>
+        <div className="slot-chips">{actData.stems.map(function(s,i){return <span key={i} className={"slot-chip"+(stem===s?" sel":"")} onClick={function(){setStem(s);setFill(s);}}>{s}</span>;})}</div>
+        {stem&&<div style={{marginTop:6,animation:"popIn .2s ease"}}>
+          <div style={{fontSize:10.5,fontWeight:600,color:"#555",marginBottom:3}}>{"\u2935\uFE0F"} Make it yours:</div>
+          <textarea className="fld" rows="2" value={fill} onChange={function(e){setFill(e.target.value);}} placeholder="Edit for your book\u2026"/>
+        </div>}
+      </div>}
+      {actData&&!actData.stems&&<div style={{marginTop:6}}>
+        <div style={{fontSize:11,color:"#666",marginBottom:4}}>What word? Type it and we{AP}ll suggest a definition.</div>
+        <div className="vocab-row">
+          <input value={stem} onChange={function(e){setStem(e.target.value);}} placeholder="e.g. rejected"/>
+          {stem&&!fill&&<button className="vocab-gen-btn" onClick={function(){setFill(stem+" ("+getAIDef(stem)+")");}}>Get definition</button>}
+        </div>
+        {fill&&<div style={{marginTop:4}}>
+          <div style={{fontSize:10.5,fontWeight:600,color:"#555",marginBottom:3}}>Edit if needed:</div>
+          <input className="fld fld-sm" value={fill} onChange={function(e){setFill(e.target.value);}}/>
+        </div>}
+      </div>}
+      {(where||fill)&&<button className="btn-add" onClick={function(){setDone(true);}}>{"\u2713"} Add pause to plan</button>}
+    </div>;
+  }
+
+  /* ===== COMPILE PLAN ===== */
+  function compileBefore(){
+    var parts=["Show cover, read title, author, and illustrator."];
+    if(BF.vocab){
+      if(VC&&VD){
+        parts.push("Introduce: "+VD.map(function(d){return d.word+" ("+d.def+")";}).join(", ")+".");
+      } else if(VW){
+        parts.push("Introduce: "+VW+".");
+      } else {
+        parts.push("Introduce 1"+EM+"2 vocabulary words with simple definitions.");
+      }
+    }
+    if(BF.cover){parts.push("Ask: "+(CF?q(CF):"[a question about the cover]"));}
+    if(BF.predict){parts.push("Predict: "+(PF?q(PF):"[ask students to make a prediction]"));}
+    if(BF.connect){parts.push("Connect: "+(XF?q(XF):"[connect to students"+AP+" experience]"));}
+    return parts.join(" ");
+  }
+  function compilePause(action,where,fill){
+    if(!action&&!where&&!fill)return "";
+    var label=action?PAUSE_ACTIONS[action].label:"";
+    return (where||"[key moment]")+" "+EM+" "+label+(fill?": "+q(fill):"");
+  }
+  function compileDuring(){
+    var parts=["Read with expression."];
+    var p1=compilePause(P1A,P1W,P1F);if(p1)parts.push("Pause 1: "+p1);
+    var p2=compilePause(P2A,P2W,P2F);if(p2)parts.push("Pause 2: "+p2);
+    if(SP3){var p3=compilePause(P3A,P3W,P3F);if(p3)parts.push("Pause 3: "+p3);}
+    parts.push("Keep pauses brief.");
+    return parts.join(" ");
+  }
+  function compileAfter(){
+    var parts=[];
+    var ttQs=TTS.filter(function(t){return t.trim();});
+    if(DTT&&ttQs.length>0){
+      parts.push("Turn and Talk: "+ttQs.map(function(t){return q(t);}).join(" "));
+    }
+    if(AF){
+      var at=ACT_TYPES[AT];
+      parts.push((at?at.label:"Activity")+": "+q(AF));
+    }
+    return parts.length?parts.join(" "):"[After reading plan]";
+  }
+
+  /* ===== MAIN RENDER ===== */
+  return (
+    <div style={{minHeight:"100vh",display:"flex",justifyContent:"center",padding:12,background:"#F0EBE3"}}>
+      <div className="frame">
+        <div className="hdr">
+          <div className="hdr-icon">{"\uD83D\uDCD6"}</div>
+          <div><div style={{fontWeight:700,fontSize:16,letterSpacing:-0.3}}>Lesson Plan Builder</div><div style={{fontSize:12,opacity:0.75}}>Interactive demo {EM} Grade 3 {DOT} Infer</div></div>
+        </div>
+        <div className="bod">
+
+          {/* ===== DEMO BANNER ===== */}
+          <div style={{background:"#FFF3E6",border:"1.5px solid #F5D34E",borderRadius:12,padding:"10px 14px",marginBottom:8}}>
+            <div style={{fontSize:12,fontWeight:700,color:"#C2410C",textTransform:"uppercase",letterSpacing:.8,marginBottom:3}}>{"\u26A0"} Interactive Demo</div>
+            <div style={{fontSize:12,color:"#7A6A1F",lineHeight:1.45}}>This is a mockup of the Lesson Plan Builder. Grade 3 and Infer are pre-selected for demo purposes. In the real app, teachers choose their own grade, objective, and book.</div>
+          </div>
+
+          {/* Locked Basics + Objective */}
+          {divider("Basics & Objective")}
+          {bub(<div>
+            <div style={{display:"flex",gap:8,marginBottom:6}}>
+              <div style={{flex:1,padding:"6px 10px",borderRadius:8,background:"#F0F0F0",fontSize:12,color:"#888",textAlign:"center"}}><b>Grade 3</b></div>
+              <div style={{flex:1,padding:"6px 10px",borderRadius:8,background:"#F0F0F0",fontSize:12,color:"#888",textAlign:"center"}}><b>32 students</b></div>
+            </div>
+            <div style={{background:"#E8F3ED",border:"1px solid #B8D9C5",borderRadius:10,padding:"8px 12px"}}>
+              <div style={{fontWeight:700,color:"#166534",fontSize:13}}>12. Infer</div>
+              <div style={{fontSize:12,marginTop:3}}>{si.desc}</div>
+              <div style={{fontSize:11,color:"#555",fontStyle:"italic",marginTop:3}}>{si.tips}</div>
+            </div>
+            <button onClick={function(){go(2);}} className="btn">{"Choose a book \u2192"}</button>
+          </div>)}
+
+          {/* ===== STEP 3: BOOK ===== */}
+          {S>=2&&<div>{bub(<span>Grade 3 {DOT} Infer</span>,true)}
+            {divider("Choose a Book")}
+            {bub(<div>
+              <b>What book will you read?</b>
+              <div style={{marginTop:8}}>
+                {KB_BOOKS.map(function(b){return <div key={b} onClick={function(){setBK(b);setBC(false);setGN(BOOK_KB[b].genre);setHC(BOOK_KB[b].hasChar);setHI(BOOK_KB[b].hasIllus);setBA(BOOK_KB[b].about);go(4);}} className={"opt"+(BK===b&&!BC?" sel":"")}>
+                  {b} <span style={{fontSize:9,fontWeight:700,color:"#22A652",background:"#D4F5DD",padding:"1px 6px",borderRadius:4,marginLeft:4}}>IN LIBRARY</span>
+                </div>;})}
+                <div onClick={function(){setBK("");setBC(true);}} className={"opt"+(BC?" sel":"")} style={{border:"1.5px dashed "+(BC?"#22A652":"#CCC"),color:BC?"#166534":"#6B6B6B"}}>{"I"+AP+"ll use a different book"}</div>
+              </div>
+              {BC&&<div style={{marginTop:8}}>
+                <input type="text" value={BK} onChange={function(e){setBK(e.target.value);}} placeholder="Type your book title..." className={"fld fld-sm"+(BK?" fld-ok":"")}/>
+                {BK.trim()&&<button onClick={function(){go(3);}} className="btn">{"Continue \u2192"}</button>}
+              </div>}
+            </div>)}
+          </div>}
+
+          {/* ===== STEP 3b: BOOK DETAILS (non-KB only) ===== */}
+          {S>=3&&!isKB&&<div>{bub(<span>{BK}</span>,true)}
+            {divider("Step 3b "+DOT+" About Your Book")}
+            {bub(<div>
+              <div style={{fontSize:12,color:"#666",marginBottom:8}}>{"A few details help me tailor guidance. All optional."}</div>
+              <div style={{fontSize:12.5,fontWeight:600,marginBottom:5}}>What kind of book?</div>
+              <div style={{display:"flex",gap:5,marginBottom:10}}>
+                {["fiction","nonfiction","poetry"].map(function(g){return <div key={g} onClick={function(){setGN(g);}} className={"opt"+(GN===g?" sel":"")} style={{flex:1,textAlign:"center",fontSize:12}}><b>{g==="nonfiction"?"Non-fiction":g==="poetry"?"Poetry/Other":"Fiction"}</b></div>;})}
+              </div>
+              <div style={{fontSize:12.5,fontWeight:600,marginBottom:5}}>Main character?</div>
+              <div style={{display:"flex",gap:5,marginBottom:10}}>
+                {["yes","no"].map(function(v){return <div key={v} onClick={function(){setHC(v);}} className={"opt"+(HC===v?" sel":"")} style={{flex:1,textAlign:"center",fontSize:12}}><b>{v==="yes"?"Yes":"No"}</b></div>;})}
+              </div>
+              <div style={{fontSize:12.5,fontWeight:600,marginBottom:5}}>{"In a sentence, what"+AP+"s this book about?"}</div>
+              <textarea value={BA} onChange={function(e){setBA(e.target.value);}} rows="2" placeholder="e.g. A story about a child who learns to share" className="fld"/>
+              <button onClick={function(){go(4);}} className="btn">{"Continue \u2192"}</button>
+            </div>)}
+          </div>}
+
+          {/* ===== STEP 4: BEFORE READING ===== */}
+          {S>=4&&<div>
+            {isKB&&bub(<div className="kb-notice">
+              <div style={{fontSize:11,fontWeight:700,color:"#22A652",textTransform:"uppercase",letterSpacing:.8,marginBottom:3}}>{"\u2713 "+BK+" is in our library"}</div>
+              <div style={{fontSize:12,color:"#555"}}>{kb.about}</div>
+              <div style={{fontSize:11,color:"#888",marginTop:4}}>{"I"+AP+"ll give you book-specific guidance throughout."}</div>
+            </div>)}
+            {divider("Step 4 "+DOT+" Before Reading")}
+            {bub(<div>
+              <b>How will you get students ready before reading?</b>
+              <div style={{fontSize:12.5,color:"#666",margin:"4px 0 8px"}}>Check what you want to include. Fill in the details below.</div>
+              <div className={"chk"+(BF.vocab?" on":"")} onClick={function(){togBF("vocab");}}><div className={"chk-box"+(BF.vocab?" on":"")}>{BF.vocab?"\u2713":""}</div><span>Introduce vocabulary words</span></div>
+              <div className={"chk"+(BF.cover?" on":"")} onClick={function(){togBF("cover");}}><div className={"chk-box"+(BF.cover?" on":"")}>{BF.cover?"\u2713":""}</div><span>Ask about the cover</span></div>
+              <div className={"chk"+(BF.predict?" on":"")} onClick={function(){togBF("predict");}}><div className={"chk-box"+(BF.predict?" on":"")}>{BF.predict?"\u2713":""}</div><span>Make predictions</span></div>
+              <div className={"chk"+(BF.connect?" on":"")} onClick={function(){togBF("connect");}}><div className={"chk-box"+(BF.connect?" on":"")}>{BF.connect?"\u2713":""}</div><span>Connect to experience</span></div>
+
+              {/* Vocab */}
+              {BF.vocab&&<div style={{marginTop:8,paddingLeft:4}}>
+                <div style={{fontSize:13,fontWeight:600,color:"#444",marginBottom:4}}>Vocabulary</div>
+                <div style={{fontSize:12,color:"#666",marginBottom:4}}>What 1{EM}2 words will students need to understand this story?</div>
+                <div className="coach-hint">{"\uD83D\uDCA1"} {si?si.vocabTip:"Choose words that are key to understanding the story."}{isKB?" "+kb.vocabHint:""}</div>
+                <div className="vocab-row">
+                  <input value={VW} onChange={function(e){setVW(e.target.value);setVD(null);setVC(false);}} placeholder="e.g. ugly, duckling"/>
+                  {VW&&!VD&&<button className="vocab-gen-btn" onClick={genDefs}>Get definitions</button>}
+                </div>
+                {VD&&!VC&&<div className="vocab-def-card">
+                  <div style={{fontSize:10.5,fontWeight:600,color:"#555",marginBottom:4}}>Definitions (edit if needed):</div>
+                  {VD.map(function(d,i){return <div key={i} className="vocab-def-row"><span className="vocab-def-word">{d.word}:</span><input className="vocab-def-input" value={d.def} onChange={function(e){updateDef(i,e.target.value);}}/></div>;})}
+                  <button className="btn-add" onClick={function(){setVC(true);}}>{"\u2713"} Add to plan</button>
+                </div>}
+                {VC&&<div className="slot-box" style={{borderColor:"#22A652",background:"#FCFFFE"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    <div className="slot-label">Vocabulary {"\u2713"}</div>
+                    <button className="btn-sm" onClick={function(){setVC(false);}}>Edit</button>
+                  </div>
+                  <div style={{fontSize:12.5,color:"#2C2C2C",marginTop:4}}>{VD.map(function(d){return d.word+" ("+d.def+")";}).join(", ")}</div>
+                </div>}
+              </div>}
+
+              {/* Cover */}
+              {BF.cover&&<div style={{marginTop:8,paddingLeft:4}}>
+                <div style={{fontSize:13,fontWeight:600,color:"#444",marginBottom:4}}>Cover question</div>
+                {CD?<div className="slot-box" style={{borderColor:"#22A652",background:"#FCFFFE"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    <div className="slot-label">Cover question {"\u2713"}</div>
+                    <button className="btn-sm" onClick={function(){setCD(false);}}>Edit</button>
+                  </div>
+                  <div style={{fontSize:12.5,color:"#2C2C2C",marginTop:4}}>{q(CF)}</div>
+                </div>
+                :<div>
+                  {isKB&&<div className="coach-hint">{"\uD83D\uDCA1"} {kb.beforeHint}</div>}
+                  {!isKB&&<div className="coach-hint">{"\uD83D\uDCA1"} {si?si.coverTip:"What do students notice on the cover?"}</div>}
+                  {stemBlock(null,null,"Choose a question stem, then make it yours \u2193",COVER_STEMS,CS,CF,setCS,setCF)}
+                  {CF&&<button className="btn-add" onClick={function(){setCD(true);}}>{"\u2713"} Add to plan</button>}
+                </div>}
+              </div>}
+
+              {/* Predict */}
+              {BF.predict&&<div style={{marginTop:8,paddingLeft:4}}>
+                <div style={{fontSize:13,fontWeight:600,color:"#444",marginBottom:4}}>Prediction question</div>
+                {PD?<div className="slot-box" style={{borderColor:"#22A652",background:"#FCFFFE"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    <div className="slot-label">Prediction {"\u2713"}</div>
+                    <button className="btn-sm" onClick={function(){setPD(false);}}>Edit</button>
+                  </div>
+                  <div style={{fontSize:12.5,color:"#2C2C2C",marginTop:4}}>{q(PF)}</div>
+                </div>
+                :<div>
+                  <div className="coach-hint">{"\uD83D\uDCA1"} {si?si.predictTip:"What do students think will happen?"}</div>
+                  {stemBlock(null,null,"Choose a question stem, then make it yours \u2193",PREDICT_STEMS,PS,PF,setPS,setPF)}
+                  {PF&&<button className="btn-add" onClick={function(){setPD(true);}}>{"\u2713"} Add to plan</button>}
+                </div>}
+              </div>}
+
+              {/* Connect */}
+              {BF.connect&&<div style={{marginTop:8,paddingLeft:4}}>
+                <div style={{fontSize:13,fontWeight:600,color:"#444",marginBottom:4}}>Connect to experience</div>
+                {XD?<div className="slot-box" style={{borderColor:"#22A652",background:"#FCFFFE"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    <div className="slot-label">Connect {"\u2713"}</div>
+                    <button className="btn-sm" onClick={function(){setXD(false);}}>Edit</button>
+                  </div>
+                  <div style={{fontSize:12.5,color:"#2C2C2C",marginTop:4}}>{q(XF)}</div>
+                </div>
+                :<div>
+                  <div className="coach-hint">{"\uD83D\uDCA1"} {si?si.connectTip:"How does this connect to students"+AP+" lives?"}</div>
+                  {stemBlock(null,null,"Choose a starting point, then make it yours \u2193",CONNECT_STEMS,XS,XF,setXS,setXF)}
+                  {XF&&<button className="btn-add" onClick={function(){setXD(true);}}>{"\u2713"} Add to plan</button>}
+                </div>}
+              </div>}
+
+              {(BF.vocab||BF.cover||BF.predict||BF.connect)&&<button onClick={function(){go(5);}} className="btn">{"Continue to During Reading \u2192"}</button>}
+              {!BF.vocab&&!BF.cover&&!BF.predict&&!BF.connect&&<div style={{fontSize:12,color:"#999",fontStyle:"italic",marginTop:8}}>Check at least one option above to continue.</div>}
+            </div>)}
+          </div>}
+
+          {/* ===== STEP 5: DURING READING ===== */}
+          {S>=5&&<div>{bub(<span>Before Reading ready {"\u2713"}</span>,true)}
+            {divider("Step 5 "+DOT+" During Reading")}
+            {bub(<div style={{background:"#F5F0EB",border:"1px solid #E5E0DA",borderRadius:12,padding:"10px 14px",fontSize:13}}>
+              <b>{"\uD83D\uDCDA"} Flip through your book first!</b>
+              <div style={{fontSize:12,color:"#666",marginTop:4}}>Look for: moments where {ST?ST.name:"your strategy"}
+              {" naturally comes up "+DOT+" dramatic pages "+DOT+" 1"+EM+"2 pause moments"}</div>
+            </div>)}
+            {bub(<div>
+              <b>Plan your pause points</b>
+              <div style={{fontSize:12.5,color:"#666",margin:"4px 0 8px"}}>Plan 2 pauses. Pick what you{AP}ll do first, then choose where.</div>
+              {si&&<div className="coach-hint">{"\uD83D\uDCA1"} {si.pauseTip}</div>}
+              {isKB&&<div className="coach-hint">{"\uD83D\uDCDA"} {kb.pauseHint}</div>}
+              {pauseBlockFn("1",P1A,setP1A,P1W,setP1W,P1S,setP1S,P1F,setP1F,P1D,setP1D)}
+              {pauseBlockFn("2",P2A,setP2A,P2W,setP2W,P2S,setP2S,P2F,setP2F,P2D,setP2D)}
+              {!SP3&&<button className="add-btn-link" onClick={function(){setSP3(true);}}>+ Add a 3rd pause</button>}
+              {SP3&&pauseBlockFn("3",P3A,setP3A,P3W,setP3W,"","",P3F,setP3F,P3D,setP3D)}
+              <button onClick={function(){go(6);}} className="btn">{"Continue to After Reading \u2192"}</button>
+            </div>)}
+          </div>}
+
+          {/* ===== STEP 6: AFTER READING ===== */}
+          {S>=6&&<div>{bub(<span>During Reading ready {"\u2713"}</span>,true)}
+            {divider("Step 6 "+DOT+" After Reading")}
+            {bub(<div>
+              <b>Will you do a Turn {"\u0026"} Talk?</b>
+              <div style={{fontSize:12.5,color:"#666",marginBottom:8}}>A quick Turn {"\u0026"} Talk helps every student process the story.</div>
+              <div style={{display:"flex",gap:8,marginBottom:8}}>
+                <button onClick={function(){setDTT(true);go(7);}} className={"opt"+(DTT===true?" sel":"")} style={{flex:1,textAlign:"center",fontSize:15,fontWeight:600,padding:10}}><b>Yes</b></button>
+                <button onClick={function(){setDTT(false);go(7);}} className={"opt"+(DTT===false?" sel":"")} style={{flex:1,textAlign:"center",fontSize:15,fontWeight:600,padding:10}}><b>No</b></button>
+              </div>
+              <div style={{background:"#FFFCEB",border:"1px solid #F0E5A0",borderRadius:8,padding:"6px 10px",fontSize:12,color:"#7A6A1F"}}>{"\u2B50"} Recommended {EM} even 2 minutes of partner talk makes a difference.</div>
+            </div>)}
+          </div>}
+
+          {/* T&T question builder */}
+          {S>=7&&DTT&&<div>{bub(<span>Yes {EM} Turn {"\u0026"} Talk</span>,true)}
+            {bub(<div>
+              <b>Build your Turn {"\u0026"} Talk questions</b>
+              <div style={{fontSize:12.5,color:"#666",margin:"4px 0 6px"}}>Pick 1{EM}3 questions. Tap a stem, then edit with details from your book.</div>
+              {si&&<div className="coach-hint">{"\uD83D\uDCA1"} {si.ttTip}</div>}
+              {isKB&&<div className="coach-hint">{"\uD83D\uDCDA"} {kb.ttHint}</div>}
+              <div style={{fontSize:11,fontWeight:600,color:"#444",marginBottom:6}}>Recommended for {ST.name}:</div>
+              {["recall","connect","evaluate"].map(function(cat){
+                var info=TT_STEMS[cat];
+                var sid=ST?ST.id:0;
+                var bonus=(TT_STRAT_STEMS[sid]&&TT_STRAT_STEMS[sid][cat])||[];
+                /* Show first strategy-specific stem if available, else first general */
+                var topPick=bonus.length>0?bonus[0]:info.stems[0];
+                return <div key={cat} style={{marginBottom:4}}>
+                  <div onClick={function(){var idx=TTS.findIndex(function(t){return !t.trim();});if(idx>=0)updateTT(idx,topPick);}}
+                    style={{padding:"7px 11px",borderRadius:8,fontSize:12.5,border:"1.5px solid #E5E0DA",background:TTS.indexOf(topPick)>=0?"#EEFBF2":"#fff",borderColor:TTS.indexOf(topPick)>=0?"#22A652":"#E5E0DA",cursor:"pointer",display:"flex",alignItems:"center",gap:6}}>
+                    <span style={{fontSize:9,fontWeight:700,textTransform:"uppercase",color:info.color,minWidth:52}}>{info.label}</span>
+                    <span>{topPick}</span>
+                  </div>
+                </div>;
+              })}
+              <button onClick={function(){setSMT(!SMT);}} style={{background:"none",border:"none",cursor:"pointer",fontSize:12,fontWeight:600,color:"#166534",padding:"6px 0",display:"flex",alignItems:"center",gap:5}}>
+                <span style={{fontSize:11,display:"inline-block",transition:"transform .2s",transform:SMT?"rotate(90deg)":"none"}}>{"\u25B6"}</span>
+                {SMT?"Hide":"More"} question stems
+              </button>
+              {SMT&&<div style={{animation:"popIn .2s ease"}}>
+                {["recall","connect","evaluate"].map(function(cat){
+                  var info=TT_STEMS[cat];
+                  var sid=ST?ST.id:0;
+                  var bonus=(TT_STRAT_STEMS[sid]&&TT_STRAT_STEMS[sid][cat])||[];
+                  var topPick=bonus.length>0?bonus[0]:info.stems[0];
+                  var rest=info.stems.concat(bonus).filter(function(s){return s!==topPick;});
+                  return <div key={cat} style={{marginBottom:8}}>
+                    <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:.8,color:info.color,margin:"6px 0 4px"}}>{info.label}</div>
+                    <div className="slot-chips">{rest.map(function(s,i){
+                      var isStrat=bonus.indexOf(s)>=0;
+                      return <span key={i} className={"slot-chip"+(TTS.indexOf(s)>=0?" sel":"")} onClick={function(){
+                        var idx=TTS.findIndex(function(t){return !t.trim();});
+                        if(idx>=0)updateTT(idx,s);
+                      }}>{s}</span>;
+                    })}</div>
+                  </div>;
+                })}
+              </div>}
+              {TTD?<div>
+                <div className="slot-box" style={{borderColor:"#22A652",background:"#FCFFFE"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    <div className="slot-label">Turn {"\u0026"} Talk questions {"\u2713"}</div>
+                    <button className="btn-sm" onClick={function(){setTTD(false);}}>Edit</button>
+                  </div>
+                  {TTS.filter(function(t){return t.trim();}).map(function(t,i){return <div key={i} style={{fontSize:12.5,color:"#2C2C2C",marginTop:4}}>{i+1+". "+q(t)}</div>;})}
+                </div>
+              </div>
+              :<div>
+                <div style={{fontSize:12,fontWeight:600,color:"#444",marginTop:10,marginBottom:6}}>Your questions {EM} edit to make them specific:</div>
+                {TTS.map(function(t,i){return <div key={i} style={{display:"flex",gap:4,alignItems:"flex-start",marginBottom:6}}>
+                  <div style={{fontSize:11,fontWeight:700,color:"#166534",marginTop:10,flexShrink:0}}>{i+1+"."}</div>
+                  <textarea value={t} onChange={function(e){updateTT(i,e.target.value);}} rows="2" placeholder={"Tap a stem above or write your own\u2026"} className={"fld"+(t?" fld-ok":"")} style={{flex:1}}/>
+                </div>;})}
+                <div style={{fontSize:11,fontStyle:"italic",color:"#999",marginTop:4}}>Use the character{AP}s name and details from the story.</div>
+                {TTS.some(function(t){return t.trim();})&&<button className="btn-add" onClick={function(){setTTD(true);}}>{"\u2713"} Add questions to plan</button>}
+              </div>}
+            </div>)}
+          </div>}
+          {S>=7&&DTT===false&&bub(<span>No Turn {"\u0026"} Talk</span>,true)}
+
+          {/* Activity */}
+          {S>=7&&<div>
+            {bub(<div>
+              <b>Want to add an activity?</b>
+              {AD?<div>
+                <div className="slot-box" style={{borderColor:"#22A652",background:"#FCFFFE"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    <div className="slot-label">Activity {"\u2713"}</div>
+                    <button className="btn-sm" onClick={function(){setAD(false);}}>Edit</button>
+                  </div>
+                  <div style={{fontSize:12.5,color:"#2C2C2C",marginTop:4}}><b>{ACT_TYPES[AT]?ACT_TYPES[AT].label:"Activity"}:</b> {q(AF)}</div>
+                </div>
+              </div>
+              :<div>
+                <div style={{fontSize:12.5,color:"#666",margin:"4px 0 6px"}}>Choose a type, pick a prompt, then edit for your book.</div>
+                {isKB&&<div className="coach-hint">{"\uD83D\uDCDA"} {kb.afterHint}</div>}
+                {si&&<div className="coach-hint">{"\uD83D\uDCA1"} {si.actTip}</div>}
+                <div style={{marginBottom:6}}>{Object.keys(ACT_TYPES).map(function(k){
+                  return <span key={k} className={"act-chip"+(AT===k?" sel":"")} onClick={function(){setAT(k);setAPS("");setAF("");}}>{ACT_TYPES[k].label}</span>;
+                })}</div>
+                {AT&&!AF&&<div style={{marginTop:4}}>
+                  <div style={{fontSize:10.5,fontWeight:600,color:"#555",marginBottom:4}}>Pick a prompt to start from:</div>
+                  {isKB&&kb.actHints&&kb.actHints[AT]?
+                    kb.actHints[AT].map(function(p,i){return <div key={i} className={"act-prompt-opt"+(APS===p?" sel":"")} onClick={function(){setAPS(p);setAF(p);}}>{p}</div>;})
+                    :ACT_TYPES[AT].prompts.map(function(p,i){return <div key={i} className={"act-prompt-opt"+(APS===p?" sel":"")} onClick={function(){setAPS(p);setAF(p);}}>{p}</div>;})}
+                </div>}
+                {AF&&<div style={{marginTop:6}}>
+                  <div style={{fontSize:10.5,fontWeight:600,color:"#555",marginBottom:3}}>{"\u2935\uFE0F"} Make it yours for your book:</div>
+                  <textarea className="fld" rows="2" value={AF} onChange={function(e){setAF(e.target.value);}} placeholder="Edit for your book\u2026"/>
+                  <button className="btn-add" onClick={function(){setAD(true);}}>{"\u2713"} Add activity to plan</button>
+                </div>}
+              </div>}
+              <button onClick={function(){go(8);}} className="btn">{"Review my plan \u2192"}</button>
+            </div>)}
+          </div>}
+
+          {/* ===== STEP 7: REVIEW ===== */}
+          {S>=8&&<div>
+            {bub(<span>After Reading ready {"\u2713"}</span>,true)}
+            {divider("Step 7 "+DOT+" Review & Save")}
+            {bub(<div>
+              <b>{"Here"+AP+"s your plan:"}</b>
+              <div className="sum-card">
+                <div style={{fontSize:12,color:"#999",marginBottom:8}}>{"Grade "+G+" "+DOT+" "+BK+" "+DOT+" Objective: "+ST.id+". "+ST.name}</div>
+                <div><div className="sum-lbl">Before Reading</div><div style={{fontSize:12.5,lineHeight:1.5}}>{compileBefore()}</div></div>
+                <div className="sum-sec"><div className="sum-lbl">During Reading</div><div style={{fontSize:12.5,lineHeight:1.5}}>{compileDuring()}</div></div>
+                <div className="sum-sec"><div className="sum-lbl">After Reading</div><div style={{fontSize:12.5,lineHeight:1.5}}>{compileAfter()}</div></div>
+              </div>
+              {!SV&&<div>
+                <button onClick={function(){setSV(true);}} style={{marginTop:12,width:"100%",padding:14,background:"#166534",color:"#fff",border:"none",borderRadius:14,fontSize:16,fontWeight:700,cursor:"pointer"}}>Save lesson plan</button>
+                <div style={{textAlign:"center",marginTop:8}}><button className="add-btn-link" style={{fontSize:12}}>{"Check my lesson \u2192"}</button></div>
+              </div>}
+              {SV&&<div style={{textAlign:"center",marginTop:14}}>
+                <div style={{fontSize:22,marginBottom:3}}>{"\uD83C\uDF1F"}</div>
+                <div style={{fontWeight:700,color:"#166534",fontSize:14}}>Saved! Good luck with your lesson.</div>
+                <div className="export-wrap">
+                  <button className="export-btn">{"\uD83D\uDCC4"} Export PDF</button>
+                  <button className="export-btn">{"\uD83D\uDCE4"} Share with coach</button>
+                  <button className="export-btn">{"\uD83D\uDDA8\uFE0F"} Print</button>
+                </div>
+                <div style={{marginTop:10}}><button className="add-btn-link">{"Check my lesson \u2192"}</button></div>
+              </div>}
+            </div>)}
+          </div>}
+
+          <div ref={endRef}/>
+        </div>
+      </div>
+    </div>
+  );
+}
+ReactDOM.render(React.createElement(App),document.getElementById("root"));
+</script>
+</body>
+</html>
